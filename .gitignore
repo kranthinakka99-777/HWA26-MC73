@@ -1,0 +1,22 @@
+.vercel
+
+# Local secrets and generated data
+backend/.env
+backend/.venv/
+backend/.pytest_cache/
+backend/__pycache__/
+backend/pretrained_models/
+backend/data/eval_dataset/
+backend/data/eval_dataset_10/
+backend/*.db
+backend/*.sqlite
+backend/data/*.db
+frontend/dist/
+
+# Playwright
+node_modules/
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+/playwright/.auth/

@@ -1,0 +1,40 @@
+{
+  "name": "sih_project",
+  "version": "1.0.0",
+  "description": "��#\u0000 \u0000A\u0000I\u0000-\u0000p\u0000o\u0000w\u0000e\u0000r\u0000e\u0000d\u0000_\u0000v\u0000o\u0000i\u0000c\u0000e\u0000_\u0000d\u0000e\u0000e\u0000p\u0000f\u0000a\u0000k\u0000e\u0000_\u0000d\u0000e\u0000t\u0000e\u0000c\u0000t\u0000i\u0000o\u0000n\u0000\r\u0000 \u0000",
+  "main": "index.js",
+  "scripts": {
+    "setup": "powershell -ExecutionPolicy Bypass -File ./setup.ps1",
+    "start:backend": "cd backend && node server.js",
+    "start:frontend": "cd frontend && npm run dev",
+    "test:python": "cd backend && .venv\\Scripts\\python.exe -m pytest tests/test_ai_and_audio.py -v",
+    "test:backend": "node --test backend/tests/api_security.test.mjs",
+    "test:e2e": "npx playwright test tests/truetone.spec.js --project=chromium",
+    "test": "npm run test:python && npm run test:backend && npm run test:e2e"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Phanindra2244/AI-powered_voice_deepfake_detection.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/Phanindra2244/AI-powered_voice_deepfake_detection/issues"
+  },
+  "homepage": "https://github.com/Phanindra2244/AI-powered_voice_deepfake_detection#readme",
+  "devDependencies": {
+    "@playwright/test": "^1.63.0",
+    "@types/node": "^26.5.0"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "multer": "^1.4.5-lts.1",
+    "pdfkit": "^0.15.0",
+    "pg": "^8.23.0",
+    "uuid": "^9.0.1"
+  }
+}

@@ -1,0 +1,13 @@
+numpy
+soundfile
+torch
+torchaudio
+transformers
+librosa
+scipy
+scikit-learn
+speechbrain
+datasets
+cryptography
+imageio-ffmpeg
+pytest

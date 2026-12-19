@@ -1,0 +1,112 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@300;400;500;600;700;800&display=swap');
+@import "tailwindcss";
+
+:root {
+  font-family: 'Inter', sans-serif;
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  background-color: #030712; /* Classic Deep Slate/Navy Background */
+  background-image: 
+    radial-gradient(circle at 50% 0%, rgba(14, 165, 233, 0.12), transparent 70%),
+    radial-gradient(circle at 85% 90%, rgba(99, 102, 241, 0.06), transparent 60%);
+  color: #f8fafc;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+.font-mono {
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* Classic SOC Grid Mesh Overlay */
+.bg-soc-grid {
+  background-size: 28px 28px;
+  background-image: 
+    linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+}
+
+/* Classic SOC Panel & Card Container */
+.cyber-panel {
+  background: rgba(15, 23, 42, 0.85);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(51, 65, 85, 0.7);
+  border-radius: 14px;
+  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.6);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+}
+
+.cyber-panel:hover {
+  border-color: rgba(14, 165, 233, 0.5);
+  box-shadow: 0 0 20px rgba(14, 165, 233, 0.15);
+}
+
+.cyber-panel-glow {
+  border-color: rgba(14, 165, 233, 0.7);
+  box-shadow: 0 0 25px rgba(14, 165, 233, 0.25);
+}
+
+.cyber-panel-danger {
+  border-color: rgba(239, 68, 68, 0.7);
+  box-shadow: 0 0 25px rgba(239, 68, 68, 0.25);
+}
+
+.cyber-panel-emerald {
+  border-color: rgba(16, 185, 129, 0.7);
+  box-shadow: 0 0 25px rgba(16, 185, 129, 0.25);
+}
+
+/* Classic Indicator Glow Accents */
+.glow-cyan {
+  box-shadow: 0 0 18px rgba(14, 165, 233, 0.4);
+}
+
+.glow-rose {
+  box-shadow: 0 0 18px rgba(239, 68, 68, 0.4);
+}
+
+.glow-emerald {
+  box-shadow: 0 0 18px rgba(16, 185, 129, 0.4);
+}
+
+/* Custom Classic Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #030712;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #1e293b;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #0ea5e9;
+}
+
+/* Radar Scanline Animation */
+@keyframes radarSweep {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.animate-radar {
+  animation: radarSweep 6s linear infinite;
+}
+
+@keyframes pulseGlowFast {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 1; }
+}
+
+.animate-pulse-fast {
+  animation: pulseGlowFast 1.2s infinite ease-in-out;
+}

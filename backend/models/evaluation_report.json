@@ -1,0 +1,236 @@
+{
+  "generatedAt": "2026-12-19T03:34:03.508504Z",
+  "dataset": {
+    "datasets": [
+      "hindi_human_speech",
+      "librispeech_clean",
+      "librispeech_noisy_voip",
+      "librispeech_telephony_8khz",
+      "minds14_en_gb",
+      "minds14_en_us",
+      "mms_tts_eng_clean",
+      "mms_tts_eng_telephony_8khz",
+      "mms_tts_hin",
+      "mms_tts_tel",
+      "sapi5_tts",
+      "telugu_human_speech"
+    ],
+    "dataset_count": 12,
+    "real_source": "7 genuine datasets/domains (LibriSpeech Clean/8kHz/VoIP, PolyAI/minds14 en-US/en-GB, Real Telugu shunyalabs/telugu-speech-dataset, Real Hindi ayush-shunyalabs/hindi-speech-dataset)",
+    "fake_source": "5 synthetic generators/domains (MMS-TTS-ENG, MMS-TTS-ENG 8kHz, MMS-TTS-HIN, MMS-TTS-TEL, Windows SAPI5 TTS)",
+    "sample_rate": 16000,
+    "total_samples": 348,
+    "real_count": 223,
+    "fake_count": 125,
+    "created_at": "2026-12-19T03:27:47.382299Z"
+  },
+  "splits": {
+    "train": 209,
+    "validation": 70,
+    "test": 69,
+    "splitStrategy": "Stratified 60/20/20 utterance-disjoint split (seed=42)"
+  },
+  "training": {
+    "epochs": 25,
+    "bestEpoch": 11,
+    "bestValLoss": 0.0521,
+    "validationEERPercent": 0.0,
+    "calibratedThreshold": 0.2098,
+    "history": [
+      {
+        "epoch": 21,
+        "trainLoss": 0.0273,
+        "valLoss": 0.2237
+      },
+      {
+        "epoch": 22,
+        "trainLoss": 0.0329,
+        "valLoss": 0.2396
+      },
+      {
+        "epoch": 23,
+        "trainLoss": 0.0266,
+        "valLoss": 0.2164
+      },
+      {
+        "epoch": 24,
+        "trainLoss": 0.016,
+        "valLoss": 0.2366
+      },
+      {
+        "epoch": 25,
+        "trainLoss": 0.0228,
+        "valLoss": 0.1432
+      }
+    ]
+  },
+  "testEvaluation": {
+    "antiSpoofCNN": {
+      "eer": 0.0314,
+      "eerPercent": 3.14,
+      "eerThreshold": 0.4148,
+      "evaluatedThreshold": 0.2098,
+      "far": 0.04,
+      "farPercent": 4.0,
+      "frr": 0.0227,
+      "frrPercent": 2.27,
+      "accuracy": 0.971,
+      "accuracyPercent": 97.1,
+      "precision": 0.96,
+      "recall": 0.96,
+      "f1Score": 0.96,
+      "rocAuc": 0.9991,
+      "confusionMatrix": {
+        "trueReal_TN": 43,
+        "falseFake_FP": 1,
+        "falseReal_FN": 1,
+        "trueFake_TP": 24
+      },
+      "rocCurve": [
+        {
+          "fpr": 0.0,
+          "tpr": 0.0
+        },
+        {
+          "fpr": 0.0,
+          "tpr": 0.04
+        },
+        {
+          "fpr": 0.0,
+          "tpr": 0.96
+        },
+        {
+          "fpr": 0.0227,
+          "tpr": 0.96
+        },
+        {
+          "fpr": 0.0227,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 1.0,
+          "tpr": 1.0
+        }
+      ],
+      "modelName": "DualBranchAntiSpoofCNN (MFCC + Log-Mel Spectrogram)",
+      "evaluatedSamples": 69,
+      "avgLatencyMs": 14.63
+    },
+    "wav2vec2": {
+      "eer": 0.46,
+      "eerPercent": 46.0,
+      "eerThreshold": 0.9767,
+      "evaluatedThreshold": 0.5,
+      "far": 0.16,
+      "farPercent": 16.0,
+      "frr": 0.45,
+      "frrPercent": 45.0,
+      "accuracy": 0.6615,
+      "accuracyPercent": 66.15,
+      "precision": 0.5385,
+      "recall": 0.84,
+      "f1Score": 0.6562,
+      "rocAuc": 0.665,
+      "confusionMatrix": {
+        "trueReal_TN": 22,
+        "falseFake_FP": 18,
+        "falseReal_FN": 4,
+        "trueFake_TP": 21
+      },
+      "rocCurve": [
+        {
+          "fpr": 0.0,
+          "tpr": 0.0
+        },
+        {
+          "fpr": 0.0,
+          "tpr": 0.04
+        },
+        {
+          "fpr": 0.0,
+          "tpr": 0.12
+        },
+        {
+          "fpr": 0.05,
+          "tpr": 0.12
+        },
+        {
+          "fpr": 0.05,
+          "tpr": 0.16
+        },
+        {
+          "fpr": 0.125,
+          "tpr": 0.16
+        },
+        {
+          "fpr": 0.125,
+          "tpr": 0.2
+        },
+        {
+          "fpr": 0.225,
+          "tpr": 0.2
+        },
+        {
+          "fpr": 0.225,
+          "tpr": 0.4
+        },
+        {
+          "fpr": 0.325,
+          "tpr": 0.4
+        },
+        {
+          "fpr": 0.325,
+          "tpr": 0.48
+        },
+        {
+          "fpr": 0.4,
+          "tpr": 0.48
+        },
+        {
+          "fpr": 0.4,
+          "tpr": 0.84
+        },
+        {
+          "fpr": 0.6,
+          "tpr": 0.84
+        },
+        {
+          "fpr": 0.6,
+          "tpr": 0.88
+        },
+        {
+          "fpr": 0.625,
+          "tpr": 0.88
+        },
+        {
+          "fpr": 0.625,
+          "tpr": 0.92
+        },
+        {
+          "fpr": 0.775,
+          "tpr": 0.92
+        },
+        {
+          "fpr": 0.775,
+          "tpr": 0.96
+        },
+        {
+          "fpr": 0.825,
+          "tpr": 0.96
+        },
+        {
+          "fpr": 0.825,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 1.0,
+          "tpr": 1.0
+        }
+      ],
+      "available": true,
+      "modelName": "garystafford/wav2vec2-deepfake-voice-detector",
+      "evaluatedSamples": 65,
+      "avgLatencyMs": 1798.2
+    }
+  }
+}
