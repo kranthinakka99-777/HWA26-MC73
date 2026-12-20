@@ -32,3 +32,20 @@ test('TRUETONE loads, shows API ONLINE, switches to Telugu/Hindi & Elder Shield 
   await page.getByRole('button', { name: 'हिन्दी' }).click();
   await expect(page.getByText('कॉल की आवाज़ लाइव जांचें')).toBeVisible();
 });
+
+test('Jury Demo Center opens from Sidebar, switches sections, and launches Presentation Mode', async ({ page }) => {
+  await page.goto(FRONTEND_URL);
+  await expect(page.getByText('API: ONLINE')).toBeVisible({ timeout: 15000 });
+
+  await page.getByRole('button', { name: /Jury Demo Center/i }).click();
+  await expect(page.getByText('INTERACTIVE JURY DEMO CENTER')).toBeVisible();
+
+  await page.getByRole('button', { name: /2\. Anti-Spoofing & EER/i }).click();
+  await expect(page.getByText('Measured Unseen Test Metrics')).toBeVisible({ timeout: 10000 });
+
+  await page.getByRole('button', { name: /START JURY PRESENTATION/i }).click();
+  await expect(page.getByText(/TRUETONE JURY PRESENTATION • SLIDE 1/i)).toBeVisible();
+  await page.getByRole('button', { name: /Next/i }).click();
+  await expect(page.getByText('System Architecture Flowchart')).toBeVisible();
+  await page.getByRole('button', { name: /Exit Presentation/i }).click();
+});

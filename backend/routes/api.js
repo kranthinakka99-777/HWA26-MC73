@@ -13,6 +13,7 @@ import { isPostgresActive, query as pgQuery } from '../db/postgres.js';
 import { extractWatermarkFromWav, calculateAudioHash } from '../services/watermarkEngine.js';
 import { synthesizeVoice, extractVoiceCloneProfile, VOICE_PERSONAS } from '../services/voiceSynthesizer.js';
 import { buildChainOfCustodyRecord, generateForensicPdf, extractAudioFileProperties } from '../services/forensicReporter.js';
+import { analyzePcmWindow } from '../services/streamingService.js';
 import {
   ROLES,
   optionalAuth,
@@ -1409,6 +1410,223 @@ router.get('/voice-samples/:sampleId', requireAuth, (req, res) => {
       createdAt: sample.createdAt,
       sizeBytes: sample.audioBuffer.length,
     },
+  });
+});
+
+/**
+ * 16. Interactive Jury Demo Center Endpoints (Sections 2, 3, 4, 6)
+ */
+router.post('/jury/anti-spoof-inspect', upload.single('audio'), (req, res) => {
+  const tStart = Date.now();
+  let tempPath = null;
+  let cleanup = false;
+  try {
+    if (req.file) {
+      tempPath = path.join(os.tmpdir(), `jury_as_${Date.now()}_${Math.random().toString(36).slice(2, 6)}.wav`);
+      fs.writeFileSync(tempPath, req.file.buffer);
+      cleanup = true;
+    } else {
+      const sampleType = req.body?.sampleType === 'genuine' ? 'genuine' : 'synthetic';
+      tempPath =
+        sampleType === 'genuine'
+          ? path.join(BACKEND_DIR, 'data', 'eval_dataset_10', 'real', 'ds1_libri_000.wav')
+          : path.join(BACKEND_DIR, 'data', 'eval_dataset_10', 'fake', 'ds6_mms_en_000.wav');
+    }
+
+    execFile(
+      'python',
+      [path.join(BACKEND_DIR, 'jury_diagnostics.py'), '--inspect', '--file', tempPath],
+      { cwd: BACKEND_DIR, maxBuffer: 15 * 1024 * 1024 },
+      (err, stdout, stderr) => {
+        if (cleanup && tempPath) fs.unlink(tempPath, () => {});
+        if (err && !stdout) {
+          return res.status(500).json({ success: false, error: stderr || err.message });
+        }
+        try {
+          const jsonMatch = stdout.match(/\{[\s\S]*\}/);
+          const data = jsonMatch ? JSON.parse(jsonMatch[0]) : {};
+          const reportPath = path.join(BACKEND_DIR, 'models', 'evaluation_report.json');
+          const evaluation = fs.existsSync(reportPath)
+            ? JSON.parse(fs.readFileSync(reportPath, 'utf8'))
+            : null;
+          return res.json({
+            success: true,
+            backendResponseMs: Date.now() - tStart,
+            inspection: data,
+            evaluation,
+          });
+        } catch (parseErr) {
+          return res.status(500).json({ success: false, error: parseErr.message });
+        }
+      }
+    );
+  } catch (err) {
+    if (cleanup && tempPath) fs.unlink(tempPath, () => {});
+    return res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+router.post('/jury/speaker-inspect', upload.single('audio'), (req, res) => {
+  const tStart = Date.now();
+  let tempPath = null;
+  let cleanup = false;
+  try {
+    const speakerId = req.body?.speakerId || 'USR-101';
+    if (req.file) {
+      tempPath = path.join(os.tmpdir(), `jury_spk_${Date.now()}_${Math.random().toString(36).slice(2, 6)}.wav`);
+      fs.writeFileSync(tempPath, req.file.buffer);
+      cleanup = true;
+    } else {
+      const sampleType = req.body?.sampleType === 'synthetic' ? 'synthetic' : 'genuine';
+      tempPath =
+        sampleType === 'synthetic'
+          ? path.join(BACKEND_DIR, 'data', 'eval_dataset_10', 'fake', 'ds6_mms_en_000.wav')
+          : path.join(BACKEND_DIR, 'data', 'eval_dataset_10', 'real', 'ds1_libri_000.wav');
+    }
+
+    execFile(
+      'python',
+      [path.join(BACKEND_DIR, 'jury_diagnostics.py'), '--inspect', '--file', tempPath, '--speaker-id', speakerId],
+      { cwd: BACKEND_DIR, maxBuffer: 15 * 1024 * 1024 },
+      (err, stdout, stderr) => {
+        if (cleanup && tempPath) fs.unlink(tempPath, () => {});
+        if (err && !stdout) {
+          return res.status(500).json({ success: false, error: stderr || err.message });
+        }
+        try {
+          const jsonMatch = stdout.match(/\{[\s\S]*\}/);
+          const data = jsonMatch ? JSON.parse(jsonMatch[0]) : {};
+          return res.json({
+            success: true,
+            backendResponseMs: Date.now() - tStart,
+            ...data,
+          });
+        } catch (parseErr) {
+          return res.status(500).json({ success: false, error: parseErr.message });
+        }
+      }
+    );
+  } catch (err) {
+    if (cleanup && tempPath) fs.unlink(tempPath, () => {});
+    return res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+router.post('/jury/benchmark', async (req, res) => {
+  try {
+    const samplePath = path.join(BACKEND_DIR, 'data', 'eval_dataset_10', 'fake', 'ds6_mms_en_000.wav');
+    if (!fs.existsSync(samplePath)) {
+      return res.status(404).json({ success: false, error: 'Benchmark sample missing.' });
+    }
+    const wavBuf = fs.readFileSync(samplePath);
+
+    // 1. Measure Standard Subprocess Path (HTTP/execFile cold spawn of detector.py)
+    const tStd0 = Date.now();
+    await analyzeAudio(wavBuf, {});
+    const standardTotalMs = Date.now() - tStd0;
+
+    // 2. Measure Optimized Warm Persistent Worker / WebSocket Path
+    const pcm16 = new Int16Array(
+      wavBuf.buffer,
+      wavBuf.byteOffset + 44,
+      Math.min(48000, Math.floor((wavBuf.length - 44) / 2))
+    );
+    const float32 = new Float32Array(pcm16.length);
+    for (let i = 0; i < pcm16.length; i++) float32[i] = pcm16[i] / 32768.0;
+
+    const tOpt0 = Date.now();
+    const warmRes = await analyzePcmWindow(float32, 16000, 'USR-101');
+    const optimizedRoundtripMs = Date.now() - tOpt0;
+
+    // 3. Measure granular component timings via jury_diagnostics.py --benchmark
+    const granular = await new Promise((resolve) => {
+      execFile(
+        'python',
+        [path.join(BACKEND_DIR, 'jury_diagnostics.py'), '--benchmark'],
+        { cwd: BACKEND_DIR },
+        (err, stdout) => {
+          try {
+            const m = (stdout || '').match(/\{[\s\S]*\}/);
+            resolve(m ? JSON.parse(m[0]) : {});
+          } catch {
+            resolve({});
+          }
+        }
+      );
+    });
+
+    return res.json({
+      success: true,
+      measuredAt: new Date().toISOString(),
+      standardPipeline: {
+        label: 'Standard Subprocess (Cold Python Spawn per Request)',
+        totalMs: standardTotalMs,
+      },
+      optimizedPipeline: {
+        label: 'Optimized Persistent Worker + WebSocket Streaming',
+        backendResponseMs: optimizedRoundtripMs,
+        workerProcessingMs: warmRes.processingMs || optimizedRoundtripMs,
+        preprocessMs: granular.preprocessMs ?? null,
+        aiInferenceMs: granular.cnnInferenceMs ?? null,
+        speakerVerifyMs: granular.speakerVerifyMs ?? null,
+      },
+      fastApiPreview: {
+        status: 'Prototype Preview (Standalone FastAPI app available in speaker_verifier.py)',
+        note: 'Primary production backend uses Express + ws + persistent Python stdin/stdout worker.',
+      },
+    });
+  } catch (err) {
+    return res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+router.get('/jury/rbac-matrix', optionalAuth, (req, res) => {
+  const logs = getAuditLogs(25);
+  return res.json({
+    success: true,
+    currentUser: req.user || null,
+    encryption: {
+      embeddings: 'AES-256-GCM (enc:v1:... in backend/speaker_db.sqlite)',
+      voiceSamples: 'AES-256-GCM (protected_voice_samples in backend/data/security.db)',
+      passwords: 'scrypt + random 16-byte salt',
+      tokens: 'HS256 JWT (12h expiry)',
+    },
+    roles: [
+      {
+        role: ROLES.ADMIN,
+        permissions: {
+          analyzeAudio: true,
+          enrollOwnSpeaker: true,
+          deleteAnySpeaker: true,
+          viewAuditLogs: true,
+          manageUserRoles: true,
+          accessOtherUsersPrivateSamples: true,
+        },
+      },
+      {
+        role: ROLES.ANALYST,
+        permissions: {
+          analyzeAudio: true,
+          enrollOwnSpeaker: true,
+          deleteAnySpeaker: false,
+          viewAuditLogs: true,
+          manageUserRoles: false,
+          accessOtherUsersPrivateSamples: true,
+        },
+      },
+      {
+        role: ROLES.USER,
+        permissions: {
+          analyzeAudio: true,
+          enrollOwnSpeaker: true,
+          deleteAnySpeaker: false,
+          viewAuditLogs: false,
+          manageUserRoles: false,
+          accessOtherUsersPrivateSamples: false,
+        },
+      },
+    ],
+    recentAuditLogs: logs,
   });
 });
 

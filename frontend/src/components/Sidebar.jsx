@@ -1,5 +1,5 @@
 import React from 'react';
-import { Mic, Sparkles, Fingerprint, FileText, Activity, ShieldCheck, ShieldAlert, Users, Cpu, HardDrive, Zap, Radio, ChevronLeft } from 'lucide-react';
+import { Mic, Sparkles, Fingerprint, FileText, Activity, ShieldAlert, Users, Cpu, HardDrive, Zap, Radio, ChevronLeft, Award } from 'lucide-react';
 
 export default function Sidebar({ activeTab, setActiveTab, sidebarOpen, setSidebarOpen }) {
   if (!sidebarOpen) return null;
@@ -11,7 +11,8 @@ export default function Sidebar({ activeTab, setActiveTab, sidebarOpen, setSideb
     { id: 'intent', label: 'Intent & Risk Engine', icon: ShieldAlert, desc: 'Speech ASR & Social engineering risk' },
     { id: 'studio', label: 'Voice Studio & Cloning', icon: Sparkles, desc: 'TTS & Voice cloning workspace' },
     { id: 'watermark', label: 'Watermark Verifier', icon: Fingerprint, desc: 'Steganographic signature scanner' },
-    { id: 'reports', label: 'Forensic Reports', icon: FileText, desc: 'Chain of custody audit certificates' }
+    { id: 'reports', label: 'Forensic Reports', icon: FileText, desc: 'Chain of custody audit certificates' },
+    { id: 'jury', label: 'Jury Demo Center', icon: Award, desc: 'Interactive 6-requirement showcase' }
   ];
 
   return (

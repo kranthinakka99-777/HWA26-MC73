@@ -14,6 +14,7 @@ import SecurityAlertBanner from './components/SecurityAlertBanner';
 import AuthModal from './components/AuthModal';
 import ModelEvaluationModal from './components/ModelEvaluationModal';
 import ElderShieldView from './components/ElderShieldView';
+import JuryDemoCenter from './components/JuryDemoCenter';
 import { useAppContext } from './context/AppContext';
 import { API_BASE, safeFetch } from './services/api';
 
@@ -112,6 +113,10 @@ export default function App() {
 
             {activeTab === 'reports' && (
               <ForensicReports API_BASE={API_BASE} currentReportData={currentReportData} />
+            )}
+
+            {activeTab === 'jury' && (
+              <JuryDemoCenter />
             )}
           </main>
         </div>
